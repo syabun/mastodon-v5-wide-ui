@@ -154,7 +154,7 @@ article button:has(path[d^="M176,160a39.89"]) {
 }
 /* 13 & 14. 昵称与 @账号 合并为一行（账号变浅），时间与小锁靠右，隐藏圆点与“发给关注者” */
 /* 外层头部容器改为横向单行排列 */
-article div:has(> p[class*=_comp_status_header__name]) {
+article div[class*=_comp_status_header__root]:has(> p[class*=_comp_status_header__name]) {
   display: flex !important;
   align-items: center !important;
   gap: 6px !important;
@@ -507,6 +507,7 @@ button[class*=_comp_menu__item]:has(span[class*=_comp_menu__itemDescription]) [i
   width: max-content !important;
   margin-inline-end: 8px !important;
 }
+
 
 
 
