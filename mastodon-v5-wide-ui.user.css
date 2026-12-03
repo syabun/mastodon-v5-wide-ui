@@ -1,0 +1,512 @@
+/* 1. 防止横向溢出，改用 clip 避免破坏左侧菜单栏的固定效果 */
+html, body, #mastodon {
+  overflow-x: clip !important;
+  max-width: 100vw !important;
+}
+
+/* 2. 核心：重写外层 Grid 网格，让主时间线吃满右侧全部宽屏（排除左侧导航栏以免它变形） */
+div[class*=_comp_columns]:not([class*=navigationWrapper]) {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  grid-template-columns: auto minmax(0, 1fr) !important;
+}
+
+/* 3. 解除全站所有页面（主页、通知、个人主页、帖子详情）的嘟文宽度上限 */
+article,
+div[class*=_comp_status],
+div[class*=_comp_status_content__text],
+div[class*=_comp_notification],
+div[class*=_comp_thread] {
+  max-width: 100% !important;
+  width: auto !important;
+  box-sizing: border-box !important;
+  overflow-wrap: break-word !important;
+}
+
+/* 4. 仅对包含发帖输入框(textarea)的弹窗放大并居中，不误伤搜索历史框 */
+[role=dialog]:has(textarea),
+dialog:has(textarea) {
+  position: fixed !important;
+  left: 50% !important;
+  top: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+  width: min(850px, 90vw) !important;
+  max-width: 90vw !important;
+  max-height: 90vh !important;
+  box-sizing: border-box !important;
+}
+
+[role=dialog] textarea,
+dialog textarea {
+  min-height: 220px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* 5. 精准控制圆角：分割线保持平直，徽章恢复微圆角，主面板顶部弧度可调 */
+article,
+div[class*=_comp_status],
+div[class*=_comp_thread],
+div[class*=_comp_notification] {
+  border-radius: 0 !important;
+}
+
+/* 按钮、输入框、弹窗、卡片以及数字徽章统一使用 4px 利落微圆角 */
+[role=dialog],
+dialog,
+textarea,
+input,
+button,
+a[class*=_feat_],
+div[class*=_comp_card],
+div[class*=_comp_quote],
+div[class*=_comp_media],
+div[class*=_comp_badge] {
+  border-radius: 4px !important;
+}
+
+/* 调整主面板顶部的弧度（把 6px 改成 0px 就是纯直角，改成 8px/10px 会更圆润） */
+main,
+main > div,
+main header,
+div[class*=_comp_column],
+div[class*=_comp_columns_area__] > div:not([class*=navigationWrapper]) {
+  border-top-left-radius: 6px !important;
+  border-top-right-radius: 6px !important;
+}
+
+/* 仅保持用户头像为圆形 */
+.account__avatar,
+.account__avatar img {
+  border-radius: 50% !important;
+}
+
+/* 6. 削弱下拉菜单与浮层弹窗（头像菜单、更多操作菜单等）的过大圆角 */
+[role=menu],
+[role=listbox],
+div[class*=_comp_menu],
+div[class*=_comp_popover],
+div[class*=_comp_dropdown] {
+  border-radius: 4px !important;
+}
+
+/* 7. 单独调整按钮的圆角（推荐 8px～12px，改成 999px 会恢复胶囊形） */
+button {
+  border-radius: 10px !important;
+}
+
+/* 8. 单独调整数字标记徽章的圆角（推荐 8px～12px，改成 999px 会变成圆形/胶囊形） */
+div[class*=_comp_badge] {
+  border-radius: 10px !important;
+}
+
+/* 9. 调整嘟文底部操作栏透明度（仅作用于按钮本身，避免多层嵌套导致透明度连乘过浅） */
+article [class*=_comp_status__actions] button {
+  opacity: 0.88 !important;
+}
+
+article [class*=_comp_status__actions] button:hover {
+  opacity: 1 !important;
+}
+
+/* 11. 放大嘟文底部图标与数字至经典版比例，微调加粗常规图标并保持已转发图标清晰 */
+article [class*=_comp_status__actions] button {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
+article [class*=_comp_status__actions] button svg {
+  width: 19px !important;
+  height: 19px !important;
+  flex-shrink: 0 !important;
+}
+
+/* 仅对 256x256 坐标系的常规线性图标补描边加粗，恢复旧版饱满度 */
+article [class*=_comp_status__actions] button svg[viewBox="0 0 256 256"] > path {
+  stroke: currentColor !important;
+  stroke-width: 4.5px !important;
+}
+
+/* 单独保持 20x20 坐标系的“已转发”图标为 20px 原尺寸且不加描边，防止中心圆点糊成一团 */
+article [class*=_comp_status__actions] button svg:has(path[d^="M6.875 11.725"]) {
+  width: 20px !important;
+  height: 20px !important;
+}
+
+article [class*=_comp_status__actions] button svg path[d^="M6.875 11.725"] {
+  stroke: none !important;
+  stroke-width: 0 !important;
+}
+
+/* 同步放大计数数字并保持与图标垂直居中 */
+article [class*=_comp_status__actions] button > span {
+  font-size: 13.5px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  transform: translateY(0.5px) !important;
+}
+/* 12. 精准隐藏“分享”按钮（按图标路径匹配，保留书签与左侧所有按钮） */
+article button:has(path[d^="M176,160a39.89"]) {
+  display: none !important;
+}
+/* 13 & 14. 昵称与 @账号 合并为一行（账号变浅），时间与小锁靠右，隐藏圆点与“发给关注者” */
+/* 外层头部容器改为横向单行排列 */
+article div:has(> p[class*=_comp_status_header__name]) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* 打平 p 标签层级，让里面的昵称、时间、小锁直接参与外层排序，同时隐藏“发给关注者”裸文本 */
+article p[class*=_comp_status_header__name] {
+  display: contents !important;
+  font-size: 0 !important;
+}
+
+/* 1. 昵称放大回 16px（如觉得还小可改 17px） */
+article p[class*=_comp_status_header__name] a[class*=_comp_status_header__nameLink] {
+  order: 1 !important;
+  font-size: 16px !important;
+  flex-shrink: 0 !important;
+  max-width: 55% !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* 2. @账号名 调深一点（从 0.55 提到 0.72），字号同步微调为 14.5px */
+article p[class*=_comp_status_header__name] + * {
+  order: 2 !important;
+  font-size: 14.5px !important;
+  opacity: 0.72 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* 3. 发布时间推到最右侧 */
+article a[class*=_comp_status_header__date] {
+  order: 3 !important;
+  margin-left: auto !important;
+  padding-left: 8px !important;
+  font-size: 14px !important;
+  opacity: 0.65 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* 4. 修改星号(*)紧跟时间 */
+article span[class*=_comp_status_header__editedIndicator] {
+  order: 4 !important;
+  font-size: 14px !important;
+  opacity: 0.65 !important;
+  color: inherit !important;
+  flex-shrink: 0 !important;
+}
+
+/* 5. 非公开嘟文的线性小锁 SVG 排在最末 */
+article:not(:has(button path[d^="M176,160a39.89"])) p[class*=_comp_status_header__name]::after {
+  order: 5 !important;
+  content: "" !important;
+  display: inline-block !important;
+  width: 13px !important;
+  height: 13px !important;
+  background-color: currentColor !important;
+  opacity: 0.55 !important;
+  flex-shrink: 0 !important;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") no-repeat center / contain !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2' ry='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E") no-repeat center / contain !important;
+}
+
+/* 隐藏分隔圆点(•) */
+article p[class*=_comp_status_header__name] > span[aria-hidden="true"] {
+  display: none !important;
+}
+
+/* 15. 清除按钮的自动边距与弹性拉伸，让回复、转嘟、喜欢、书签、更多 5 个图标均匀空开 */
+article [class*=_comp_status__actions] {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+article [class*=_comp_status__actions] > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+article [class*=_comp_status__actions] > span[hidden] {
+  display: none !important;
+}
+
+/* 17. 隐藏顶部“转嘟了”提示行里的分隔圆点(•)和转发时间 */
+article :is(div, p, span):has(~ * [class*=_comp_status_header__name]) span[aria-hidden="true"]:not(:has(svg)),
+article :is(div, p, span):has(~ * [class*=_comp_status_header__name]) a:has(time),
+article :is(div, p, span):has(~ * [class*=_comp_status_header__name]) time {
+  display: none !important;
+}
+
+/* 18. 隐藏详情页主楼右下角的“条回复 / 次引用 / 次转嘟 / 次喜欢”统计行 */
+article [class*=_comp_status_meta__meta] ul:nth-of-type(2),
+article [class*=_comp_status_meta__list]:has(a[href*="/reblogs"], a[href*="/favourites"], a[href*="/quotes"]) {
+  display: none !important;
+}
+
+/* 19. 调整“上接嘟文串 / 回复”提示文字大小，并使左侧竖线与字形上下边缘精准对齐 */
+article [class*=_comp_status_prepend__root] {
+  display: flex !important;
+  align-items: center !important;
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+  opacity: 1 !important;
+  margin-bottom: 4px !important;
+}
+
+article [class*=_comp_status_prepend__root] a {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  line-height: 1.3 !important;
+}
+
+/* 清除原版容器的垂直偏移，保持与文字同一水平基线 */
+article [class*=_comp_status_prepend__replyIcon] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  align-self: center !important;
+  height: 13.5px !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  top: 0 !important;
+  transform: none !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+article [class*=_comp_status_prepend__replyIcon]::before {
+  content: none !important;
+  display: none !important;
+}
+
+/* 重绘与 13.5px 中文字形高度、笔画粗细匹配的竖线 */
+article [class*=_comp_status_prepend__replyIcon]::after {
+  content: "" !important;
+  display: block !important;
+  width: 1.5px !important;
+  height: 11.5px !important;
+  border-radius: 1px !important;
+  background-color: currentColor !important;
+  opacity: 0.45 !important;
+  transform: translateY(0.5px) !important;
+}
+
+/* 20. 仅直接指定时间线与详情页主楼的正文字号为 17px，不改动原生字体渲染 */
+article [class*=_comp_status_content__root],
+article [class*=_comp_status_content__text],
+article [class*=_comp_status_content__text] p,
+article[data-variant="page"] [class*=_comp_status_content__text],
+article[data-variant="page"] [class*=_comp_status_content__text] p {
+  font-size: 17px !important;
+  line-height: 1.55 !important;
+}
+
+/* 21. 缩小页面最顶部导航栏（如“XXX 的嘟文”）的大字号标题，与昵称大小保持协调 */
+main header:has(button svg) :is(h1, h2, p, span, div):not(:has(svg, button)):not(article *),
+div[class*=_comp_column] > header :is(h1, h2, p, span, div):not(:has(svg, button)):not(article *),
+[class*=column_header__title]:not(article *) {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+/* 22. 重构左侧导航栏：加宽至 245px → 账号置顶 → 搜索 → 扁平新嘟文 → 全列左对齐 */
+nav[class*=_feat_navigation_panel__root] {
+  width: 245px !important;
+  min-width: 245px !important;
+  max-width: 245px !important;
+  overflow-x: hidden !important;
+  font-size: 14px !important;
+  box-sizing: border-box !important;
+}
+
+/* 1. 隐藏顶部站名招牌与底部版权页脚 */
+div[class*=_feat_navigation_panel_header__logoLockupWrapper],
+footer[class*=_feat_navigation_panel__footer] {
+  display: none !important;
+}
+
+/* 2. 统一顶部 header 与下方列表的左右内边距，不破坏搜索弹窗定位 */
+header[class*=_feat_navigation_panel_header__root] {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  padding: 8px 10px 4px 10px !important;
+  box-sizing: border-box !important;
+}
+
+ul[class*=_feat_navigation_panel__list] {
+  padding: 0 10px 10px 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+
+/* 清除“探索 / 公开动态 / 保存的嘟文 / Follow Requests”外层 li 的原生缩进 */
+ul[class*=_feat_navigation_panel__list] li[class*=_feat_navigation_panel_navigation_link__wrapper] {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 打平 mini_nav 的列表壳，让里面的按钮和“新嘟文”在 header 内自由排序 */
+div[class*=_feat_navigation_panel_mini_nav__root],
+ul[class*=_feat_navigation_panel_mini_nav__list] {
+  display: contents !important;
+}
+
+/* 3. 排序：1.账号 → 2.搜索(含展开状态) → 3.新嘟文 → 4.主页 → 5.通知 → 6.消息 */
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(.account__avatar) {
+  order: 1 !important;
+  width: 100% !important;
+  margin-bottom: 4px !important;
+}
+
+header[class*=_feat_navigation_panel_header__root] > :has(button[class*=_comp_search__closeButton]),
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(path[d^="M229.66,218.34"]) {
+  order: 2 !important;
+  width: 100% !important;
+  margin-bottom: 6px !important;
+}
+
+/* 做扁“新嘟文”按钮 */
+button[class*=_feat_navigation_panel_header__newPostButton] {
+  order: 3 !important;
+  width: 100% !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  padding: 0 12px !important;
+  font-size: 14px !important;
+  line-height: 1 !important;
+  margin: 0 0 6px 0 !important;
+  box-sizing: border-box !important;
+}
+
+button[class*=_feat_navigation_panel_header__newPostButton] svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+}
+
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(a[href="/home"]) { order: 4 !important; width: 100% !important; }
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(a[href="/notifications"]) { order: 5 !important; width: 100% !important; }
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(a[href="/conversations"]) { order: 6 !important; width: 100% !important; }
+
+/* 4. 统一所有导航行（含顶部 mini 与下方列表）的左对齐、内边距与字号 */
+a[class*=_feat_navigation_panel_navigation_link__linkMini],
+button[class*=_feat_navigation_panel_navigation_link__linkMini],
+nav[class*=_feat_navigation_panel__root] a[class*=_feat_navigation_panel_navigation_link__link] {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 6px 10px !important;
+  padding-inline: 10px !important;
+  font-size: 14px !important;
+  box-sizing: border-box !important;
+}
+
+a[class*=_feat_navigation_panel_navigation_link__linkMini] .sr-only,
+button[class*=_feat_navigation_panel_navigation_link__linkMini] .sr-only {
+  position: static !important;
+  width: auto !important;
+  height: auto !important;
+  clip: auto !important;
+  clip-path: none !important;
+  overflow: visible !important;
+  white-space: nowrap !important;
+  font-size: 14px !important;
+}
+
+nav[class*=_feat_navigation_panel__root] [class*=_feat_navigation_panel_navigation_link__label],
+nav[class*=_feat_navigation_panel__root] [class*=_feat_navigation_panel_list_section__title] {
+  font-size: 14px !important;
+  white-space: nowrap !important;
+}
+
+nav[class*=_feat_navigation_panel__root] [class*=_feat_navigation_panel_navigation_link__icon] {
+  width: 18px !important;
+  height: 18px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+nav[class*=_feat_navigation_panel__root] [class*=_feat_navigation_panel_navigation_link__icon] svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* 5. 未点击时的“搜索”按钮：白底搜索框外观 */
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(path[d^="M229.66,218.34"]) > button {
+  background-color: #ffffff !important;
+  border: 1px solid rgba(0, 0, 0, 0.16) !important;
+  border-radius: 6px !important;
+  color: rgba(0, 0, 0, 0.55) !important;
+}
+
+ul[class*=_feat_navigation_panel_mini_nav__list] > li:has(path[d^="M229.66,218.34"]) > button:hover {
+  border-color: rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 6. 点击搜索后：防止输入框撑宽侧栏，缩小关闭叉叉按钮 */
+nav[class*=_feat_navigation_panel__root] input {
+  min-width: 0 !important;
+  width: 100% !important;
+  font-size: 14px !important;
+  box-sizing: border-box !important;
+}
+
+button[class*=_comp_search__closeButton] {
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  min-height: 22px !important;
+  padding: 0 !important;
+  border-radius: 4px !important;
+  flex-shrink: 0 !important;
+}
+
+button[class*=_comp_search__closeButton] svg {
+  width: 13px !important;
+  height: 13px !important;
+}
+/* 展开菜单项字号与左侧导航协调 */
+div[class*=_comp_menu__scrollableInnerCard] a[class*=_comp_menu__item],
+div[class*=_comp_menu__scrollableInnerCard] button[class*=_comp_menu__item] {
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+/* 保留辅助描述，只让“转嘟”标题横向显示并避免被压缩 */
+button[class*=_comp_menu__item]:has(span[class*=_comp_menu__itemDescription]) [id$="-title"] {
+  writing-mode: horizontal-tb !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto !important;
+  width: max-content !important;
+  margin-inline-end: 8px !important;
+}
+
+
+
